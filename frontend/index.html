@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Boutique Premium</title>
+    
+    <!-- iOS Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Boutique Premium">
+    <meta name="apple-touch-fullscreen" content="yes">
+    <meta name="format-detection" content="telephone=no">
+    
+    <!-- iOS PWA -->
+    <link rel="apple-touch-icon" href="https://picsum.photos/192/192?random=icon">
+    <link rel="apple-touch-startup-image" href="https://picsum.photos/320/568?random=splash" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2)">
+    <link rel="apple-touch-startup-image" href="https://picsum.photos/375/667?random=splash" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)">
+    <link rel="apple-touch-startup-image" href="https://picsum.photos/375/812?random=splash" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3)">
+    <link rel="apple-touch-startup-image" href="https://picsum.photos/414/896?random=splash" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2)">
+    
+    <!-- Safe Area Support -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
+    <!-- iOS Performance Optimization -->
+    <style>
+        /* Prevent scroll bounce on iOS */
+        html, body {
+            height: 100%;
+            overflow: hidden;
+            position: fixed;
+            width: 100%;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        /* Enable smooth scrolling */
+        .main-content {
+            -webkit-overflow-scrolling: touch;
+            overflow-y: auto;
+            height: calc(100vh - 140px);
+        }
+        
+        /* iOS safe area support */
+        @supports (padding: max(0px)) {
+            .header {
+                padding-top: max(12px, env(safe-area-inset-top));
+            }
+            
+            .cart-drawer {
+                padding-bottom: max(20px, env(safe-area-inset-bottom));
+            }
+        }
+        
+        /* Prevent zoom on input focus */
+        input, textarea, select {
+            font-size: 16px;
+        }
+        
+        /* iOS button styling */
+        button {
+            appearance: none;
+            -webkit-appearance: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-container">
+                <img src="https://picsum.photos/40/40?random=logo" alt="Logo" class="logo">
+                <h1 class="shop-name">Boutique Premium</h1>
+            </div>
+            <div class="header-actions">
+                <div class="search-container">
+                    <input type="text" id="searchInput" placeholder="Rechercher..." class="search-input">
+                </div>
+                <button id="cartBtn" class="cart-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 2L3 9v11h18V9l-6-7z"/>
+                        <path d="M3 9h18"/>
+                        <path d="M9 22V12h6v10"/>
+                    </svg>
+                    <span id="cartCount" class="cart-count">0</span>
+                </button>
+            </div>
+        </div>
+    <!-- Admin Panel Button -->
+    <button id="adminPanelBtn" class="admin-panel-btn" onclick="toggleAdminPanel()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z"/>
+        </svg>
+        Admin
+    </button>
+</header>
+
+    <!-- Category Filters -->
+    <div class="category-filters">
+        <div class="filters-container">
+            <button class="category-chip active" data-category="all">Tous</button>
+            <button class="category-chip" data-category="premium">Premium</button>
+            <button class="category-chip" data-category="mode">Mode</button>
+            <button class="category-chip" data-category="tech">Tech</button>
+            <button class="category-chip" data-category="accessoires">Accessoires</button>
+            <button class="category-chip" data-category="essentiel">Essentiel</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Products Grid -->
+        <div id="productsGrid" class="products-grid">
+            <!-- Products will be loaded here -->
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="loading-state">
+            <div class="loading-spinner"></div>
+            <p>Chargement des produits...</p>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <p>Aucun produit trouvé</p>
+        </div>
+    </main>
+
+    <!-- Product Modal -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button class="close-btn" onclick="closeProductModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <img id="modalImage" src="" alt="" class="modal-image">
+                <h2 id="modalTitle" class="modal-title"></h2>
+                <p id="modalDescription" class="modal-description"></p>
+                <div class="modal-price">
+                    <span id="modalPrice" class="price"></span>
+                    <span id="modalStock" class="stock-badge"></span>
+                </div>
+                <div class="quantity-selector">
+                    <label>Quantité:</label>
+                    <div class="quantity-controls">
+                        <button onclick="decreaseQuantity()" class="quantity-btn">-</button>
+                        <input type="number" id="quantityInput" value="1" min="1" class="quantity-input">
+                        <button onclick="increaseQuantity()" class="quantity-btn">+</button>
+                    </div>
+                </div>
+                <button onclick="addToCartFromModal()" class="add-to-cart-btn">Ajouter au panier</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Drawer -->
+    <div id="cartDrawer" class="cart-drawer">
+        <div class="cart-header">
+            <h3>Votre Panier</h3>
+            <button onclick="toggleCart()" class="close-cart-btn">&times;</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <!-- Cart items will be loaded here -->
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>Total:</span>
+                <span id="cartTotal">0€</span>
+            </div>
+            <button onclick="proceedToCheckout()" class="checkout-btn">Commander</button>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkoutModal" class="modal">
+        <div class="modal-content checkout-modal">
+            <div class="modal-header">
+                <h3>Finaliser la commande</h3>
+                <button class="close-btn" onclick="closeCheckoutModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="checkoutForm">
+                    <div class="form-group">
+                        <label>Prénom</label>
+                        <input type="text" id="firstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nom</label>
+                        <input type="text" id="lastName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Téléphone</label>
+                        <input type="tel" id="phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Adresse</label>
+                        <textarea id="address" rows="3" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Notes (optionnel)</label>
+                        <textarea id="notes" rows="2"></textarea>
+                    </div>
+                    <button type="submit" class="submit-order-btn">Confirmer la commande</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="modal">
+        <div class="modal-content success-modal">
+            <div class="success-icon">✓</div>
+            <h3>Commande confirmée!</h3>
+            <p>Merci pour votre achat. Nous vous contacterons bientôt.</p>
+            <button onclick="closeSuccessModal()" class="ok-btn">OK</button>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="adminPanel" class="admin-panel">
+        <div class="admin-panel-header">
+            <h3>Panel Admin</h3>
+            <button onclick="toggleAdminPanel()" class="close-admin-btn">&times;</button>
+        </div>
+        
+        <!-- Admin Login -->
+        <div id="adminLoginSection" class="admin-login-section">
+            <div class="admin-login-form">
+                <h4>Connexion Admin</h4>
+                <input type="password" id="adminPassword" placeholder="Mot de passe" class="admin-input">
+                <button onclick="adminLogin()" class="admin-login-btn">Se connecter</button>
+                <div id="adminError" class="admin-error" style="display: none;">Mot de passe incorrect</div>
+            </div>
+        </div>
+
+        <!-- Admin Content -->
+        <div id="adminContent" class="admin-content" style="display: none;">
+            <!-- Admin Tabs -->
+            <div class="admin-tabs">
+                <button class="admin-tab-btn active" onclick="switchAdminTab('products')">Produits</button>
+                <button class="admin-tab-btn" onclick="switchAdminTab('orders')">Commandes</button>
+                <button class="admin-tab-btn" onclick="switchAdminTab('stats')">Stats</button>
+            </div>
+
+            <!-- Products Management -->
+            <div id="adminProductsTab" class="admin-tab-content active">
+                <div class="admin-section-header">
+                    <h4>Gestion des Produits</h4>
+                    <button onclick="openAddProductModal()" class="add-product-btn">+ Ajouter</button>
+                </div>
+                
+                <div class="admin-products-list" id="adminProductsList">
+                    <!-- Products will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Orders Management -->
+            <div id="adminOrdersTab" class="admin-tab-content">
+                <div class="admin-section-header">
+                    <h4>Gestion des Commandes</h4>
+                </div>
+                
+                <div class="admin-orders-list" id="adminOrdersList">
+                    <!-- Orders will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Statistics -->
+            <div id="adminStatsTab" class="admin-tab-content">
+                <div class="admin-stats-grid">
+                    <div class="admin-stat-card">
+                        <div class="stat-icon">📦</div>
+                        <div class="stat-info">
+                            <h5 id="statProducts">0</h5>
+                            <p>Produits</p>
+                        </div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <div class="stat-icon">🛒</div>
+                        <div class="stat-info">
+                            <h5 id="statOrders">0</h5>
+                            <p>Commandes</p>
+                        </div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-info">
+                            <h5 id="statRevenue">0€</h5>
+                            <p>Revenus</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Product Modal -->
+    <div id="productModalAdmin" class="modal">
+        <div class="modal-content admin-product-modal">
+            <div class="modal-header">
+                <h3 id="productModalTitle">Ajouter un Produit</h3>
+                <button class="close-btn" onclick="closeProductModalAdmin()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="productFormAdmin">
+                    <input type="hidden" id="productIdAdmin">
+                    <div class="form-group">
+                        <label>Nom du produit</label>
+                        <input type="text" id="productNameAdmin" required class="admin-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Catégorie</label>
+                        <select id="productCategoryAdmin" required class="admin-input">
+                            <option value="premium">Premium</option>
+                            <option value="mode">Mode</option>
+                            <option value="tech">Tech</option>
+                            <option value="accessoires">Accessoires</option>
+                            <option value="essentiel">Essentiel</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="productDescriptionAdmin" rows="3" required class="admin-input"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Prix (€)</label>
+                            <input type="number" id="productPriceAdmin" step="0.01" min="0" required class="admin-input">
+                        </div>
+                        <div class="form-group">
+                            <label>URL Image</label>
+                            <input type="url" id="productImageAdmin" required class="admin-input">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="productStockAdmin">
+                            En stock
+                        </label>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" onclick="closeProductModalAdmin()" class="cancel-btn">Annuler</button>
+                        <button type="submit" class="save-btn">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

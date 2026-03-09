@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Boutique Premium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="admin-body">
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-container">
+            <div class="login-header">
+                <img src="https://picsum.photos/60/60?random=logo" alt="Logo" class="login-logo">
+                <h1>Admin Panel</h1>
+                <p>Boutique Premium</p>
+            </div>
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label>Mot de passe administrateur</label>
+                    <input type="password" id="password" required class="login-input">
+                </div>
+                <button type="submit" class="login-btn">Se connecter</button>
+                <div id="loginError" class="error-message" style="display: none;">Mot de passe incorrect</div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" class="admin-dashboard" style="display: none;">
+        <!-- Header -->
+        <header class="admin-header">
+            <div class="admin-header-content">
+                <div class="admin-logo-section">
+                    <img src="https://picsum.photos/40/40?random=logo" alt="Logo" class="admin-logo">
+                    <h1>Admin Panel</h1>
+                </div>
+                <button id="logoutBtn" class="logout-btn">Déconnexion</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <!-- Dashboard Stats -->
+            <section class="dashboard-stats">
+                <div class="stat-card">
+                    <div class="stat-icon">📦</div>
+                    <div class="stat-info">
+                        <h3 id="totalProducts">0</h3>
+                        <p>Produits</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🛒</div>
+                    <div class="stat-info">
+                        <h3 id="totalOrders">0</h3>
+                        <p>Commandes</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-info">
+                        <h3 id="totalRevenue">0€</h3>
+                        <p>Revenus</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab Navigation -->
+            <div class="admin-tabs">
+                <button class="tab-btn active" data-tab="products">Produits</button>
+                <button class="tab-btn" data-tab="orders">Commandes</button>
+            </div>
+
+            <!-- Products Tab -->
+            <div id="productsTab" class="tab-content active">
+                <div class="tab-header">
+                    <h2>Gestion des produits</h2>
+                    <button id="addProductBtn" class="add-btn">Ajouter un produit</button>
+                </div>
+                
+                <div class="products-table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Nom</th>
+                                <th>Catégorie</th>
+                                <th>Prix</th>
+                                <th>Stock</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTableBody">
+                            <!-- Products will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Orders Tab -->
+            <div id="ordersTab" class="tab-content">
+                <div class="tab-header">
+                    <h2>Gestion des commandes</h2>
+                </div>
+                
+                <div class="orders-table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Client</th>
+                                <th>Articles</th>
+                                <th>Total</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTableBody">
+                            <!-- Orders will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Product Modal -->
+    <div id="productModal" class="modal">
+        <div class="modal-content admin-modal">
+            <div class="modal-header">
+                <h3 id="productModalTitle">Ajouter un produit</h3>
+                <button class="close-btn" onclick="closeProductModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="productForm">
+                    <input type="hidden" id="productId">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nom du produit</label>
+                            <input type="text" id="productName" required class="admin-input">
+                        </div>
+                        <div class="form-group">
+                            <label>Catégorie</label>
+                            <select id="productCategory" required class="admin-input">
+                                <option value="premium">Premium</option>
+                                <option value="mode">Mode</option>
+                                <option value="tech">Tech</option>
+                                <option value="accessoires">Accessoires</option>
+                                <option value="essentiel">Essentiel</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="productDescription" rows="3" required class="admin-input"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Prix (€)</label>
+                            <input type="number" id="productPrice" step="0.01" min="0" required class="admin-input">
+                        </div>
+                        <div class="form-group">
+                            <label>URL de l'image</label>
+                            <input type="url" id="productImage" required class="admin-input">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="productStock">
+                            En stock
+                        </label>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" onclick="closeProductModal()" class="cancel-btn">Annuler</button>
+                        <button type="submit" class="save-btn">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Delete Modal -->
+    <div id="confirmModal" class="modal">
+        <div class="modal-content confirm-modal">
+            <h3>Confirmer la suppression</h3>
+            <p>Êtes-vous sûr de vouloir supprimer cet élément ? Cette action est irréversible.</p>
+            <div class="modal-actions">
+                <button onclick="closeConfirmModal()" class="cancel-btn">Annuler</button>
+                <button id="confirmDeleteBtn" class="delete-btn">Supprimer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Change Modal -->
+    <div id="statusModal" class="modal">
+        <div class="modal-content status-modal">
+            <div class="modal-header">
+                <h3>Changer le statut</h3>
+                <button class="close-btn" onclick="closeStatusModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Nouveau statut</label>
+                    <select id="statusSelect" class="admin-input">
+                        <option value="En attente">En attente</option>
+                        <option value="En cours">En cours</option>
+                        <option value="Livrée">Livrée</option>
+                        <option value="Annulée">Annulée</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button onclick="closeStatusModal()" class="cancel-btn">Annuler</button>
+                    <button onclick="updateOrderStatus()" class="save-btn">Mettre à jour</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/admin.js"></script>
+</body>
+</html>
