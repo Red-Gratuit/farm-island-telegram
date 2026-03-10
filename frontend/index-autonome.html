@@ -3438,6 +3438,108 @@
             font-weight: 600;
         }
 
+        /* Image Upload Styles */
+        .image-upload-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .image-upload-container input[type="file"] {
+            display: none;
+        }
+
+        .image-preview {
+            width: 100%;
+            min-height: 200px;
+            border: 2px dashed var(--glass-border);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--glass-bg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .image-preview:hover {
+            border-color: var(--gold);
+            background: rgba(255, 215, 0, 0.05);
+        }
+
+        .image-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            color: var(--tg-theme-hint-color);
+            text-align: center;
+            padding: 20px;
+        }
+
+        .image-placeholder span:first-child {
+            font-size: 32px;
+        }
+
+        .image-placeholder span:last-child {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .image-preview img,
+        .image-preview video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 10px;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .image-preview video {
+            max-height: 300px;
+        }
+
+        .image-preview .remove-image {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 59, 48, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .image-preview .remove-image:hover {
+            background: rgba(255, 59, 48, 1);
+            transform: scale(1.1);
+        }
+
+        .image-preview .video-overlay {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
         /* Animations */
         @keyframes fadeInUp {
             from {
@@ -3957,6 +4059,56 @@
                         <!-- Categories List -->
                         <div class="admin-categories-list" id="adminCategoriesList">
                             <!-- Categories will be dynamically loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- Add Product Form -->
+                    <div id="addProductForm" class="add-product-form" style="display: none;">
+                        <h5>Ajouter un nouveau produit</h5>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="newProductName">Nom du produit</label>
+                                <input type="text" id="newProductName" placeholder="Ex: Weed Premium">
+                            </div>
+                            <div class="form-group">
+                                <label for="newProductPrice">Prix (€)</label>
+                                <input type="number" id="newProductPrice" placeholder="Ex: 12.99" step="0.01">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="newProductStock">Stock</label>
+                                <input type="number" id="newProductStock" placeholder="Ex: 50">
+                            </div>
+                            <div class="form-group">
+                                <label for="newProductCategory">Catégorie</label>
+                                <select id="newProductCategory">
+                                    <option value="weed">Weed</option>
+                                    <option value="cbd">CBD</option>
+                                    <option value="hash">Hash</option>
+                                    <option value="edibles">Edibles</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="newProductDescription">Description</label>
+                            <textarea id="newProductDescription" placeholder="Description du produit..." rows="3"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="newProductImage">Photo/Vidéo du produit</label>
+                            <div class="image-upload-container">
+                                <input type="file" id="newProductImage" accept="image/*,video/*" capture="environment" onchange="previewProductImage(event)">
+                                <div id="imagePreview" class="image-preview">
+                                    <div class="image-placeholder">
+                                        <span>📷</span>
+                                        <span>Cliquer pour ajouter une photo/vidéo</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button class="submit-btn" onclick="addProduct()">Ajouter le produit</button>
+                            <button class="cancel-btn" onclick="hideAddProductForm()">Annuler</button>
                         </div>
                     </div>
 
@@ -5048,47 +5200,55 @@ Transparence: Nous communiquons ouvertement sur l'origine et la qualité de nos 
             }
         }
 
-        function showAddProductForm() {
-            const name = prompt('Nom du produit:');
-            const price = prompt('Prix:');
-            const stock = prompt('Stock:');
-            const category = prompt('Catégorie (weed, cbd, hash, edibles):');
+        function addProduct() {
+            const name = document.getElementById('newProductName').value.trim();
+            const price = document.getElementById('newProductPrice').value.trim();
+            const stock = document.getElementById('newProductStock').value.trim();
+            const category = document.getElementById('newProductCategory').value;
+            const description = document.getElementById('newProductDescription').value.trim();
             
-            if (name && price && stock && category) {
-                const newProduct = {
-                    id: Math.max(...products.map(p => p.id), 0) + 1,
-                    name: name,
-                    price: parseFloat(price),
-                    stock: parseInt(stock),
-                    category: category,
-                    image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%234ecdc4'/%3E%3Ctext x='100' y='100' text-anchor='middle' dy='.3em' fill='white' font-size='20' font-family='Arial'%3E📦%3C/text%3E%3C/svg%3E",
-                    description: "Nouveau produit ajouté",
-                    rating: 4.0,
-                    reviews: 0,
-                    featured: false
-                };
-                
-                products.push(newProduct);
-                renderProducts();
-                renderAdminProducts();
-                updateAdminStats();
-                
-                // 💾 Sauvegarder selon le mode
-                if (currentMode === APP_MODE.LOCAL) {
-                    saveToLocalStorage();
-                } else {
-                    saveData('data', {
-                        products: products,
-                        orders: orders,
-                        categories: localDatabase.categories,
-                        infoCards: localDatabase.infoCards,
-                        contactCards: localDatabase.contactCards,
-                        pages: localDatabase.pages
-                    });
-                }
-                
-                alert('Produit ajouté avec succès!');
+            if (!name || !price || !stock || !category) {
+                alert('Veuillez remplir tous les champs obligatoires');
+                return;
             }
+            
+            const newProduct = {
+                id: Math.max(...products.map(p => p.id), 0) + 1,
+                name: name,
+                price: parseFloat(price),
+                stock: parseInt(stock),
+                category: category,
+                description: description || "Nouveau produit ajouté",
+                rating: 4.0,
+                reviews: 0,
+                featured: false,
+                image: uploadedImageData || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%234ecdc4'/%3E%3Ctext x='100' y='100' text-anchor='middle' dy='.3em' fill='white' font-size='20' font-family='Arial'%3E📦%3C/text%3E%3C/svg%3E"
+            };
+            
+            products.push(newProduct);
+            renderProducts();
+            renderAdminProducts();
+            updateAdminStats();
+            
+            // 💾 Sauvegarder selon le mode
+            if (currentMode === APP_MODE.LOCAL) {
+                saveToLocalStorage();
+            } else {
+                saveData('data', {
+                    products: products,
+                    orders: orders,
+                    categories: localDatabase.categories,
+                    infoCards: localDatabase.infoCards,
+                    contactCards: localDatabase.contactCards,
+                    pages: localDatabase.pages
+                });
+            }
+            
+            // Reset form
+            hideAddProductForm();
+            uploadedImageData = null;
+            
+            alert('Produit ajouté avec succès!');
         }
 
         // Page Management Functions
@@ -5239,6 +5399,82 @@ Transparence: Nous communiquons ouvertement sur l'origine et la qualité de nos 
             }
         });
 
+        // Image Upload Functions
+        let uploadedImageData = null;
+
+        function previewProductImage(event) {
+            const file = event.target.files[0];
+            const preview = document.getElementById('imagePreview');
+            
+            if (file) {
+                // Check file size (max 10MB)
+                if (file.size > 10 * 1024 * 1024) {
+                    alert('Le fichier est trop volumineux. Maximum 10MB.');
+                    event.target.value = '';
+                    return;
+                }
+                
+                // Check file type
+                if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
+                    alert('Veuillez sélectionner une image ou une vidéo.');
+                    event.target.value = '';
+                    return;
+                }
+                
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    uploadedImageData = e.target.result;
+                    
+                    if (file.type.startsWith('image/')) {
+                        preview.innerHTML = `
+                            <img src="${uploadedImageData}" alt="Preview">
+                            <button class="remove-image" onclick="removeProductImage(event)">×</button>
+                        `;
+                    } else if (file.type.startsWith('video/')) {
+                        preview.innerHTML = `
+                            <video src="${uploadedImageData}" controls muted></video>
+                            <button class="remove-image" onclick="removeProductImage(event)">×</button>
+                            <div class="video-overlay">
+                                <span>🎥</span>
+                                <span>Video</span>
+                            </div>
+                        `;
+                    }
+                };
+                
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function removeProductImage(event) {
+            event.stopPropagation();
+            const preview = document.getElementById('imagePreview');
+            const input = document.getElementById('newProductImage');
+            
+            preview.innerHTML = `
+                <div class="image-placeholder">
+                    <span>📷</span>
+                    <span>Cliquer pour ajouter une photo/vidéo</span>
+                </div>
+            `;
+            
+            input.value = '';
+            uploadedImageData = null;
+        }
+
+        // Make the preview clickable
+        document.addEventListener('DOMContentLoaded', function() {
+            const preview = document.getElementById('imagePreview');
+            const input = document.getElementById('newProductImage');
+            
+            if (preview && input) {
+                preview.addEventListener('click', function() {
+                    input.click();
+                });
+            }
+        });
+
         // Initialize the application
         function initializeApp() {
             console.log('🚀 Farm Island initialized');
@@ -5275,10 +5511,28 @@ Transparence: Nous communiquons ouvertement sur l'origine et la qualité de nos 
             document.getElementById('addCategoryForm').style.display = 'block';
         }
 
-        function hideAddCategoryForm() {
-            document.getElementById('addCategoryForm').style.display = 'none';
-            document.getElementById('newCategoryName').value = '';
-            document.getElementById('newCategoryIcon').value = '';
+        function hideAddProductForm() {
+            document.getElementById('addProductForm').style.display = 'none';
+            
+            // Reset all form fields
+            document.getElementById('newProductName').value = '';
+            document.getElementById('newProductPrice').value = '';
+            document.getElementById('newProductStock').value = '';
+            document.getElementById('newProductCategory').value = 'weed';
+            document.getElementById('newProductDescription').value = '';
+            document.getElementById('newProductImage').value = '';
+            
+            // Reset image preview
+            const preview = document.getElementById('imagePreview');
+            preview.innerHTML = `
+                <div class="image-placeholder">
+                    <span>📷</span>
+                    <span>Cliquer pour ajouter une photo/vidéo</span>
+                </div>
+            `;
+            
+            // Reset uploaded image data
+            uploadedImageData = null;
         }
 
         function addCategory() {
