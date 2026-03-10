@@ -4992,28 +4992,33 @@ Transparence: Nous communiquons ouvertement sur l'origine et la qualité de nos 
                 const newName = prompt('Nom du produit:', product.name);
                 const newPrice = prompt('Prix:', product.price);
                 const newStock = prompt('Stock:', product.stock);
+                const newCategory = prompt('Catégorie (weed, cbd, hash, edibles):', product.category);
                 
-                if (newName && newPrice && newStock) {
+                if (newName && newPrice && newStock && newCategory) {
                     product.name = newName;
                     product.price = parseFloat(newPrice);
                     product.stock = parseInt(newStock);
+                    product.category = newCategory;
                     
                     renderProducts();
                     renderAdminProducts();
                     updateAdminStats();
                     
-                    // Sauvegarder selon le mode
+                    // 💾 Sauvegarder selon le mode
                     if (currentMode === APP_MODE.LOCAL) {
                         saveToLocalStorage();
                     } else {
                         saveData('data', {
                             products: products,
                             orders: orders,
+                            categories: localDatabase.categories,
                             infoCards: localDatabase.infoCards,
                             contactCards: localDatabase.contactCards,
                             pages: localDatabase.pages
                         });
                     }
+                    
+                    alert('Produit modifié avec succès!');
                 }
             }
         }
@@ -5024,7 +5029,22 @@ Transparence: Nous communiquons ouvertement sur l'origine et la qualité de nos 
                 renderProducts();
                 renderAdminProducts();
                 updateAdminStats();
-                saveToLocalStorage(); // 💾 Sauvegarder après suppression
+                
+                // 💾 Sauvegarder selon le mode
+                if (currentMode === APP_MODE.LOCAL) {
+                    saveToLocalStorage();
+                } else {
+                    saveData('data', {
+                        products: products,
+                        orders: orders,
+                        categories: localDatabase.categories,
+                        infoCards: localDatabase.infoCards,
+                        contactCards: localDatabase.contactCards,
+                        pages: localDatabase.pages
+                    });
+                }
+                
+                alert('Produit supprimé avec succès!');
             }
         }
 
@@ -5032,11 +5052,11 @@ Transparence: Nous communiquons ouvertement sur l'origine et la qualité de nos 
             const name = prompt('Nom du produit:');
             const price = prompt('Prix:');
             const stock = prompt('Stock:');
-            const category = prompt('Catégorie (fruits, vegetables, dairy, meat, bakery):');
+            const category = prompt('Catégorie (weed, cbd, hash, edibles):');
             
             if (name && price && stock && category) {
                 const newProduct = {
-                    id: products.length + 1,
+                    id: Math.max(...products.map(p => p.id), 0) + 1,
                     name: name,
                     price: parseFloat(price),
                     stock: parseInt(stock),
@@ -5052,7 +5072,22 @@ Transparence: Nous communiquons ouvertement sur l'origine et la qualité de nos 
                 renderProducts();
                 renderAdminProducts();
                 updateAdminStats();
-                saveToLocalStorage(); // 💾 Sauvegarder après ajout
+                
+                // 💾 Sauvegarder selon le mode
+                if (currentMode === APP_MODE.LOCAL) {
+                    saveToLocalStorage();
+                } else {
+                    saveData('data', {
+                        products: products,
+                        orders: orders,
+                        categories: localDatabase.categories,
+                        infoCards: localDatabase.infoCards,
+                        contactCards: localDatabase.contactCards,
+                        pages: localDatabase.pages
+                    });
+                }
+                
+                alert('Produit ajouté avec succès!');
             }
         }
 
@@ -5266,7 +5301,7 @@ Transparence: Nous communiquons ouvertement sur l'origine et la qualité de nos 
             renderAdminCategories();
             hideAddCategoryForm();
             
-            // Sauvegarder selon le mode
+            // 💾 Sauvegarder selon le mode
             if (currentMode === APP_MODE.LOCAL) {
                 saveToLocalStorage();
             } else {
